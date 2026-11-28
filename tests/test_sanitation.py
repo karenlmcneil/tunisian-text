@@ -1,5 +1,8 @@
-from tunisian_text.sanitation import normalize_unicode
-
+from tunisian_text.sanitation import (
+    normalize_unicode,
+    normalize_whitespace,
+    strip_bom,
+)
 
 def test_normalize_decomposed_arabic():
     assert normalize_unicode("ا\u0654") == "أ"
@@ -30,3 +33,72 @@ def test_unicode_normalization_is_idempotent():
     normalized = normalize_unicode(text)
 
     assert normalize_unicode(normalized) == normalized
+
+# Byte order marks
+
+
+def test_strip_leading_bom():
+    assert strip_bom("\ufeffسلام") == "سلام"
+
+
+def test_strip_embedded_bom():
+    assert strip_bom("سلام\ufeffعليكم") == "سلامعليكم"
+
+
+def test_strip_multiple_boms():
+    assert strip_bom("\ufeffسلام\ufeff") == "سلام"
+
+
+def test_strip_bom_preserves_clean_text():
+    assert strip_bom("سلام عليكم") == "سلام عليكم"
+
+
+def test_strip_bom_empty_string():
+    assert strip_bom("") == ""
+
+
+# Whitespace normalization
+
+
+def test_normalize_windows_line_endings():
+    assert normalize_whitespace("سلام\r\nعليكم") == "سلام\nعليكم"
+
+
+def test_normalize_carriage_returns():
+    assert normalize_whitespace("سلام\rعليكم") == "سلام\nعليكم"
+
+
+def test_normalize_nonbreaking_space():
+    assert normalize_whitespace("سلام\u00a0عليكم") == "سلام عليكم"
+
+
+def test_normalize_narrow_nonbreaking_space():
+    assert normalize_whitespace("سلام\u202fعليكم") == "سلام عليكم"
+
+
+def test_preserve_paragraph_boundaries():
+    text = "الفقرة الأولى\n\nالفقرة الثانية"
+    assert normalize_whitespace(text) == text
+
+
+def test_preserve_repeated_spaces():
+    assert normalize_whitespace("سلام   عليكم") == "سلام   عليكم"
+
+
+def test_preserve_leading_and_trailing_spaces():
+    assert normalize_whitespace("  سلام  ") == "  سلام  "
+
+
+def test_preserve_tabs():
+    assert normalize_whitespace("سلام\tعليكم") == "سلام\tعليكم"
+
+
+def test_normalize_whitespace_empty_string():
+    assert normalize_whitespace("") == ""
+
+
+def test_normalize_whitespace_is_idempotent():
+    text = "سلام\u00a0عليكم\r\n\r\nأهلا\u202fوسهلا"
+    normalized = normalize_whitespace(text)
+
+    assert normalize_whitespace(normalized) == normalized
