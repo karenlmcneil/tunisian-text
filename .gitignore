@@ -1,0 +1,27 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Packaging and distribution
+build/
+dist/
+*.egg-info/
+
+# Development tools
+.ruff_cache/
+.mypy_cache/
+
+# Environment variables
+.env
+
+# macOS
+.DS_Store

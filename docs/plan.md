@@ -1,0 +1,14 @@
+**Preprocessing Plan**
+
+- [x]	Finalize normalization_spec.md
+- [ ]	Initialize the tunisian-text repository and testing environment
+- [ ]	Implement Unicode sanitation
+- [ ]	Implement bidi control removal
+- [ ]	Implement Arabic presentation form normalization
+- [ ]	Implement linguistic normalization
+- [ ]	Implement Unicode script identification
+- [ ]	Implement tokenization with character offsets
+- [ ]	Create and test normalization profiles
+- [ ]	Package and release v0.1.0
+- [ ]	Apply to the 8,000-word evaluation dataset
+- [ ]	Integrate into tunisiya_proj and the other projects
