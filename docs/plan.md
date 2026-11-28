@@ -2,8 +2,8 @@
 
 - [x]	Finalize normalization_spec.md
 - [x]	Initialize the tunisian-text repository and testing environment
-- [ ]	Implement Unicode sanitation
-- [ ]	Implement bidi control removal
+- [x]	Implement Unicode sanitation
+- [ ]	Implement bidi control removal and invisible character sanitation
 - [ ]	Implement Arabic presentation form normalization
 - [ ]	Implement linguistic normalization
 - [ ]	Implement Unicode script identification
