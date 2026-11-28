@@ -24,3 +24,10 @@ def normalize_whitespace(text: str) -> str:
         .replace("\u00a0", " ")
         .replace("\u202f", " ")
     )
+
+def strip_tatweel(text: str) -> str:
+    """Remove Arabic tatweel (U+0640) from text.
+
+    Preserve actual letter repetition and diacritics.
+    """
+    return text.replace("\u0640", "")

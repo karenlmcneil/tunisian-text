@@ -2,6 +2,7 @@ from tunisian_text.sanitation import (
     normalize_unicode,
     normalize_whitespace,
     strip_bom,
+    strip_tatweel,
 )
 
 def test_normalize_decomposed_arabic():
@@ -102,3 +103,42 @@ def test_normalize_whitespace_is_idempotent():
     normalized = normalize_whitespace(text)
 
     assert normalize_whitespace(normalized) == normalized
+
+# Tatweel removal
+
+
+def test_strip_single_tatweel():
+    assert strip_tatweel("كـتاب") == "كتاب"
+
+
+def test_strip_multiple_tatweels():
+    assert strip_tatweel("ســــلام") == "سلام"
+
+
+def test_strip_tatweel_across_words():
+    assert strip_tatweel("أهــلا وسهــلا") == "أهلا وسهلا"
+
+
+def test_strip_leading_and_trailing_tatweel():
+    assert strip_tatweel("ــسلامــ") == "سلام"
+
+
+def test_strip_tatweel_preserves_letter_repetition():
+    assert strip_tatweel("لااااا") == "لااااا"
+
+
+def test_strip_tatweel_preserves_diacritics():
+    assert strip_tatweel("كِتَــاب") == "كِتَاب"
+
+
+def test_strip_tatweel_preserves_other_scripts():
+    assert strip_tatweel("ســلام, café!") == "سلام, café!"
+
+
+def test_strip_tatweel_empty_string():
+    assert strip_tatweel("") == ""
+
+
+def test_strip_tatweel_is_idempotent():
+    normalized = strip_tatweel("ســــلام")
+    assert strip_tatweel(normalized) == normalized
