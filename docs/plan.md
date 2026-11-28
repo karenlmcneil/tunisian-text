@@ -1,7 +1,7 @@
 **Preprocessing Plan**
 
 - [x]	Finalize normalization_spec.md
-- [ ]	Initialize the tunisian-text repository and testing environment
+- [x]	Initialize the tunisian-text repository and testing environment
 - [ ]	Implement Unicode sanitation
 - [ ]	Implement bidi control removal
 - [ ]	Implement Arabic presentation form normalization
