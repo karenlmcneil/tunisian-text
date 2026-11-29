@@ -7,6 +7,8 @@ from tunisian_text.sanitation import (
     strip_tatweel,
     strip_bidi_controls,
     strip_invisible_characters,
+    normalize_arabic_presentation_forms,
+    sanitize_text,
 )
 
 
@@ -305,4 +307,142 @@ def test_invisible_character_removal_is_idempotent():
     normalized = strip_invisible_characters(text)
 
     assert strip_invisible_characters(normalized) == normalized
+
+
+# Arabic presentation form normalization
+
+
+@pytest.mark.parametrize(
+    "original, expected",
+    [
+        ("ﻛﺘﺎﺏ", "كتاب"),
+        ("\ufefb", "لا"),
+        ("\ufefc", "لا"),
+        ("\ufef7", "لأ"),
+        ("\ufef8", "لأ"),
+        ("\ufef9", "لإ"),
+        ("\ufefa", "لإ"),
+        ("\ufef5", "لآ"),
+        ("\ufef6", "لآ"),
+        ("\ufdf2", "الله"),
+        ("\ufb8e", "ک"),
+    ],
+)
+def test_normalize_arabic_presentation_forms(original, expected):
+    assert normalize_arabic_presentation_forms(original) == expected
+
+
+def test_presentation_forms_preserve_compatibility_characters():
+    text = "① ² ½ Ⅳ ﬁ"
+    assert normalize_arabic_presentation_forms(text) == text
+
+
+def test_presentation_forms_preserve_tunisian_letters():
+    text = "ڨ ڤ ق"
+    assert normalize_arabic_presentation_forms(text) == text
+
+
+def test_presentation_forms_preserve_alef_variants():
+    text = "أ إ آ ٱ"
+    assert normalize_arabic_presentation_forms(text) == text
+
+
+def test_presentation_forms_preserve_mixed_script():
+    assert normalize_arabic_presentation_forms(
+        "ﻛﺘﺎﺏ café ①"
+    ) == "كتاب café ①"
+
+
+def test_presentation_forms_preserve_diacritics():
+    assert normalize_arabic_presentation_forms(
+        "\ufe76"
+    ) == "\u064e"
+
+
+def test_presentation_forms_preserve_whitespace():
+    assert normalize_arabic_presentation_forms(
+        "  ﻻ\n\nﻷ  "
+    ) == "  لا\n\nلأ  "
+
+
+def test_presentation_forms_empty_string():
+    assert normalize_arabic_presentation_forms("") == ""
+
+
+def test_presentation_forms_are_idempotent():
+    normalized = normalize_arabic_presentation_forms("ﻛﺘﺎﺏ ﻷ")
+    assert normalize_arabic_presentation_forms(normalized) == normalized
+
+
+# Combined technical sanitation pipeline
+
+
+def test_sanitize_text_combined():
+    text = (
+        "\ufeff"
+        "\u200f"
+        "ﻛﺘــﺎﺏ"
+        "\u00a0"
+        "ج\u200dديد"
+        "\r\n"
+        "ا\u0654نا"
+    )
+
+    assert sanitize_text(text) == "كتاب جديد\nأنا"
+
+
+def test_sanitize_text_preserves_linguistic_distinctions():
+    text = "أ إ آ ٱ ڨ ڤ ق ى ي ة ه ؤ ئ ء"
+    assert sanitize_text(text) == text
+
+
+def test_sanitize_text_preserves_vocalization():
+    text = "كِتَابٌ برّشة"
+    assert sanitize_text(text) == text
+
+
+def test_sanitize_text_preserves_numbers():
+    text = "2026 ٢٠٢٦"
+    assert sanitize_text(text) == text
+
+
+def test_sanitize_text_preserves_punctuation():
+    text = "سلام، لاباس؟ Oui!"
+    assert sanitize_text(text) == text
+
+
+def test_sanitize_text_preserves_document_structure():
+    text = "  سلام\r\n\r\nعليكم   الناس\tالكل  "
+    expected = "  سلام\n\nعليكم   الناس\tالكل  "
+
+    assert sanitize_text(text) == expected
+
+
+def test_sanitize_text_preserves_emoji():
+    text = "\u200fسلام 👩\u200d💻"
+    assert sanitize_text(text) == "سلام 👩\u200d💻"
+
+
+def test_sanitize_text_preserves_non_arabic_compatibility():
+    text = "ﻻ café ① ½ ²"
+    assert sanitize_text(text) == "لا café ① ½ ²"
+
+
+def test_sanitize_text_composes_after_control_removal():
+    assert sanitize_text("ا\u200f\u0654") == "أ"
+
+
+def test_sanitize_text_composes_after_presentation_expansion():
+    assert sanitize_text("\ufe8d\u0654") == "أ"
+
+
+def test_sanitize_text_empty_string():
+    assert sanitize_text("") == ""
+
+
+def test_sanitize_text_is_idempotent():
+    text = "\ufeff\u200fﻛﺘــﺎﺏ\u200bج\u200dديد\r\nا\u0654نا"
+    sanitized = sanitize_text(text)
+
+    assert sanitize_text(sanitized) == sanitized
     

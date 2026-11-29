@@ -112,3 +112,58 @@ def strip_invisible_characters(text: str) -> str:
         index = end
 
     return "".join(result)
+
+
+def normalize_arabic_presentation_forms(text: str) -> str:
+    """Convert Arabic presentation forms to standard Unicode characters.
+
+    Apply compatibility normalization only to characters in the
+    Arabic Presentation Forms-A and Forms-B blocks.
+
+    Preserve compatibility characters in other scripts.
+    """
+    result = []
+
+    for char in text:
+        codepoint = ord(char)
+
+        if (
+            0xFB50 <= codepoint <= 0xFDFF
+            or 0xFE70 <= codepoint <= 0xFEFC
+        ):
+            normalized = unicodedata.normalize("NFKC", char)
+
+            # Some presentation-form diacritics decompose
+            # into an artificial space followed by a mark.
+            if (
+                normalized.startswith(" ")
+                and len(normalized) > 1
+                and all(
+                    unicodedata.category(c).startswith("M")
+                    for c in normalized[1:]
+                )
+            ):
+                normalized = normalized[1:]
+
+            result.append(normalized)
+        else:
+            result.append(char)
+
+    return "".join(result)
+
+
+def sanitize_text(text: str) -> str:
+    """Perform technical sanitation of Tunisian Arabic text.
+
+    Remove formatting artifacts and standardize Unicode
+    representation without linguistic normalization.
+    """
+    text = strip_bom(text)
+    text = strip_bidi_controls(text)
+    text = normalize_arabic_presentation_forms(text)
+    text = strip_tatweel(text)
+    text = strip_invisible_characters(text)
+    text = normalize_whitespace(text)
+    text = normalize_unicode(text)
+
+    return text

@@ -4,7 +4,7 @@
 - [x]	Initialize the tunisian-text repository and testing environment
 - [x]	Implement Unicode sanitation
 - [x]	Implement bidi control removal and invisible character sanitation
-- [ ]	Implement Arabic presentation form normalization
+- [x]	Implement Arabic presentation form normalization
 - [ ]	Implement linguistic normalization
 - [ ]	Implement Unicode script identification
 - [ ]	Implement tokenization with character offsets

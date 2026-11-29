@@ -61,6 +61,24 @@ flowchart TD
 - Do not indiscriminately remove Unicode formatting
   characters or combining marks.
 
+### Arabic presentation forms
+
+Apply targeted NFKC normalization to characters in:
+
+- Arabic Presentation Forms-A (U+FB50–U+FDFF).
+- Arabic Presentation Forms-B (U+FE70–U+FEFC).
+
+Do not apply NFKC globally.
+
+Remove artificial leading spaces introduced by the
+compatibility decomposition of isolated diacritic forms.
+
+Apply NFC after the combined technical sanitation
+operations to ensure canonical Unicode composition.
+
+The public entry point for technical sanitation is
+`sanitize_text()`.
+
 Apply technical sanitation before linguistic normalization. In particular, canonically compose decomposed alef-hamza sequences before flattening alefs. Preserve Latin accents and other non-Arabic distinctions. Technical sanitation must not flatten alefs or strip vocalization.
 
 ## 4. Linguistic normalization
