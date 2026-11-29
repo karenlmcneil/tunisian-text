@@ -10,7 +10,7 @@
 ## Linguistic Normalization
 - [x]	Implement linguistic normalization
 - [x]	Implement Unicode script identification
-- [ ]	Implement tokenization with character offsets
+- [x]	Implement tokenization with character offsets
 - [ ]	Create and test normalization profiles
 - [ ]	Package and release v0.1.0
 - [ ]	Apply to the 8,000-word evaluation dataset

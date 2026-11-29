@@ -178,6 +178,23 @@ Token records must preserve surface strings and character offsets into the text 
 
 A separate tokenization specification will settle apostrophes, hyphens, URLs, emojis, numbers with punctuation, Arabizi, and other boundaries. Punctuation within structured expressions (e.g., decimals and URLs) remains an open tokenization decision.
 
+### Word counting implementation
+
+`count_words(text)` counts tokens whose kind is `word`.
+
+`count_words(text, include_numbers=True)` additionally
+counts tokens whose kind is `number`.
+
+All other token kinds are excluded from both counts.
+
+The tokenizer does not implicitly normalize text.
+Callers are responsible for selecting the appropriate
+text representation before tokenization or counting.
+
+Character offsets refer to Python Unicode code point
+positions in the exact input string, not byte offsets,
+grapheme cluster indices, or UTF-16 code unit positions.
+
 ## 6. Archive and reproducibility
 
 Record document ID, source revision, source checksum, normalized checksum, package version and normalization profile identifier. Record the review scope where OCR/ASR review ignores orthographic distinctions. Preserve exact normalized inputs and token boundaries used for released gold data and research experiments.
