@@ -3,6 +3,29 @@
 import unicodedata
 
 
+# Unicode characters with the Bidi_Control property.
+_BIDI_CONTROLS = str.maketrans(
+    "",
+    "",
+    (
+        "\u061c"
+        "\u200e\u200f"
+        "\u202a\u202b\u202c\u202d\u202e"
+        "\u2066\u2067\u2068\u2069"
+    ),
+)
+
+_INVISIBLE_FORMATTING = str.maketrans({
+    "\u00ad": None,  # Soft hyphen
+    "\u2060": None,  # Word joiner
+    "\u200b": " ",   # Zero-width space
+})
+
+_JOINERS = frozenset({
+    "\u200c",  # Zero-width non-joiner
+    "\u200d",  # Zero-width joiner
+})
+
 def normalize_unicode(text: str) -> str:
     """Normalize text to Unicode NFC without compatibility folding."""
     return unicodedata.normalize("NFC", text)
@@ -31,3 +54,61 @@ def strip_tatweel(text: str) -> str:
     Preserve actual letter repetition and diacritics.
     """
     return text.replace("\u0640", "")
+
+
+def strip_bidi_controls(text: str) -> str:
+    """Remove Unicode bidirectional control characters.
+
+    Preserve text content, character order, whitespace,
+    and non-bidi formatting characters.
+    """
+    return text.translate(_BIDI_CONTROLS)
+
+
+def _is_arabic_character(char: str) -> bool:
+    """Identify Arabic letters and combining marks."""
+    return (
+        unicodedata.name(char, "").startswith("ARABIC ")
+        and unicodedata.category(char)[0] in {"L", "M"}
+    )
+
+
+def strip_invisible_characters(text: str) -> str:
+    """Remove or replace selected invisible formatting characters.
+
+    Convert zero-width spaces to ordinary spaces.
+    Remove joiners adjacent to Arabic letters or marks.
+    Preserve joiners in other contexts, including emoji sequences.
+    """
+    text = text.translate(_INVISIBLE_FORMATTING)
+    result = []
+    index = 0
+
+    while index < len(text):
+        char = text[index]
+
+        if char not in _JOINERS:
+            result.append(char)
+            index += 1
+            continue
+
+        # Find the end of a consecutive sequence of joiners.
+        end = index + 1
+
+        while end < len(text) and text[end] in _JOINERS:
+            end += 1
+
+        previous = text[index - 1] if index > 0 else ""
+        following = text[end] if end < len(text) else ""
+
+        adjacent_to_arabic = (
+            (previous and _is_arabic_character(previous))
+            or (following and _is_arabic_character(following))
+        )
+
+        if not adjacent_to_arabic:
+            result.append(text[index:end])
+
+        index = end
+
+    return "".join(result)

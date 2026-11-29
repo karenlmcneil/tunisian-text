@@ -45,6 +45,22 @@ flowchart TD
 | HTML escaping | Never apply during linguistic processing |
 | Other characters | Preserve unless explicitly covered by a rule |
 
+### Invisible formatting characters
+
+- Remove all 12 Unicode Bidi_Control characters.
+- Remove byte order marks (U+FEFF).
+- Remove soft hyphens (U+00AD).
+- Remove word joiners (U+2060).
+- Convert zero-width spaces (U+200B) to ordinary spaces.
+- Remove zero-width joiners (U+200D) and zero-width
+  non-joiners (U+200C) adjacent to Arabic letters or
+  combining marks.
+- Preserve joiners in other contexts, including emoji
+  sequences.
+- Preserve emoji variation selectors.
+- Do not indiscriminately remove Unicode formatting
+  characters or combining marks.
+
 Apply technical sanitation before linguistic normalization. In particular, canonically compose decomposed alef-hamza sequences before flattening alefs. Preserve Latin accents and other non-Arabic distinctions. Technical sanitation must not flatten alefs or strip vocalization.
 
 ## 4. Linguistic normalization

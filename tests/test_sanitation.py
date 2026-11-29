@@ -1,9 +1,14 @@
+import pytest
+
 from tunisian_text.sanitation import (
     normalize_unicode,
     normalize_whitespace,
     strip_bom,
     strip_tatweel,
+    strip_bidi_controls,
+    strip_invisible_characters,
 )
+
 
 def test_normalize_decomposed_arabic():
     assert normalize_unicode("ا\u0654") == "أ"
@@ -142,3 +147,162 @@ def test_strip_tatweel_empty_string():
 def test_strip_tatweel_is_idempotent():
     normalized = strip_tatweel("ســــلام")
     assert strip_tatweel(normalized) == normalized
+
+# Bidirectional control removal
+
+
+@pytest.mark.parametrize(
+    "control",
+    [
+        "\u061c",
+        "\u200e",
+        "\u200f",
+        "\u202a",
+        "\u202b",
+        "\u202c",
+        "\u202d",
+        "\u202e",
+        "\u2066",
+        "\u2067",
+        "\u2068",
+        "\u2069",
+    ],
+)
+def test_strip_individual_bidi_control(control):
+    assert strip_bidi_controls(f"سلا{control}م") == "سلام"
+
+
+def test_strip_multiple_bidi_controls():
+    text = "\u200fسلام\u202b عليكم\u202c\u200e"
+    assert strip_bidi_controls(text) == "سلام عليكم"
+
+
+def test_strip_bidi_controls_from_mixed_script():
+    text = "\u200fيكمل ال\u200ediscours\u200f متاعو"
+    assert strip_bidi_controls(text) == "يكمل الdiscours متاعو"
+
+
+def test_strip_bidi_controls_preserves_diacritics():
+    assert strip_bidi_controls("\u200fكِتابٌ") == "كِتابٌ"
+
+
+def test_strip_bidi_controls_preserves_whitespace():
+    text = "\u200fسلام\n\n\u200eعليكم"
+    assert strip_bidi_controls(text) == "سلام\n\nعليكم"
+
+
+def test_strip_bidi_controls_preserves_clean_text():
+    text = "أهلا وسهلا, café!"
+    assert strip_bidi_controls(text) == text
+
+
+def test_strip_bidi_controls_preserves_emoji():
+    text = "👩\u200d💻"
+    assert strip_bidi_controls(text) == text
+
+
+def test_strip_bidi_controls_empty_string():
+    assert strip_bidi_controls("") == ""
+
+
+def test_strip_bidi_controls_is_idempotent():
+    normalized = strip_bidi_controls("\u200fسلام\u200e")
+    assert strip_bidi_controls(normalized) == normalized
+
+# Invisible character sanitation
+
+
+@pytest.mark.parametrize(
+    "character",
+    [
+        "\u00ad",  # Soft hyphen
+        "\u2060",  # Word joiner
+    ],
+)
+def test_remove_invisible_formatting(character):
+    assert strip_invisible_characters(
+        f"سلا{character}م"
+    ) == "سلام"
+
+
+def test_convert_zero_width_space():
+    assert strip_invisible_characters(
+        "سلام\u200bعليكم"
+    ) == "سلام عليكم"
+
+
+def test_preserve_multiple_word_boundaries():
+    assert strip_invisible_characters(
+        "سلام\u200b\u200bعليكم"
+    ) == "سلام  عليكم"
+
+
+@pytest.mark.parametrize("joiner", ["\u200c", "\u200d"])
+def test_remove_joiner_between_arabic_letters(joiner):
+    assert strip_invisible_characters(
+        f"كت{joiner}اب"
+    ) == "كتاب"
+
+
+@pytest.mark.parametrize("joiner", ["\u200c", "\u200d"])
+def test_remove_joiner_at_arabic_word_boundary(joiner):
+    assert strip_invisible_characters(
+        f"{joiner}سلام{joiner}"
+    ) == "سلام"
+
+
+def test_remove_joiner_next_to_arabic_diacritic():
+    assert strip_invisible_characters(
+        "كِ\u200dتاب"
+    ) == "كِتاب"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "👩\u200d💻",
+        "👨\u200d👩\u200d👧\u200d👦",
+        "❤️",
+        "🏳️\u200d🌈",
+    ],
+)
+def test_preserve_emoji_sequences(text):
+    assert strip_invisible_characters(text) == text
+
+
+def test_preserve_joiner_in_non_arabic_script():
+    text = "क्\u200dष"
+    assert strip_invisible_characters(text) == text
+
+
+def test_preserve_latin_combining_accents():
+    text = "cafe\u0301"
+    assert strip_invisible_characters(text) == text
+
+
+def test_preserve_clean_mixed_script_text():
+    text = "سلام, café! 2026"
+    assert strip_invisible_characters(text) == text
+
+
+def test_remove_multiple_invisible_characters():
+    text = "س\u00adلام\u200bعلي\u2060كم"
+    assert strip_invisible_characters(text) == "سلام عليكم"
+
+
+def test_remove_consecutive_arabic_joiners():
+    assert strip_invisible_characters(
+        "كت\u200c\u200dاب"
+    ) == "كتاب"
+
+
+def test_invisible_characters_empty_string():
+    assert strip_invisible_characters("") == ""
+
+
+def test_invisible_character_removal_is_idempotent():
+    text = "كت\u200dاب\u200bج\u2060ديد 👩\u200d💻"
+    normalized = strip_invisible_characters(text)
+
+    assert strip_invisible_characters(normalized) == normalized
+    
