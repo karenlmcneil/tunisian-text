@@ -10,6 +10,45 @@ Developed as part of the Tunisiya Corpus ecosystem.
 - [Normalization specification](docs/normalization_spec.md)
 - [Development plan](docs/plan.md)
 - [Tokenization specification](docs/tokenization_spec.md)
+- [Changelog](CHANGELOG.md)
+
+## Installation
+
+### From a wheel
+
+```bash
+python -m pip install tunisian_text-0.1.0-py3-none-any.whl
+```
+
+The runtime dependency (`regex`) is installed
+automatically.
+
+### From GitHub
+
+Install a specific release:
+
+```bash
+python -m pip install \
+    "git+https://github.com/karenlmcneil/tunisian-text.git@v0.1.0"
+```
+
+### From a local source repository
+
+```bash
+python -m pip install /path/to/tunisian-text
+```
+
+### For development
+
+```bash
+python -m pip install -e ".[dev]"
+```
+
+### Run tests
+
+`python -m pytest`
+
+The package targets Python 3.10 and newer.
 
 ## Usage
 
@@ -104,12 +143,38 @@ Tokenization never modifies its input, and character
 offsets always refer to the exact string passed to
 the tokenizer.
 
-## Development
+## Reproducibility
 
-Install the package with development dependencies:
+The library implements documented text-processing
+policies:
 
-    pip install -e ".[dev]"
+- `linguistic-v1`: sanitation and linguistic normalization.
+- `tokenization-v1`: orthographic tokenization.
 
-Run the test suite:
+When generating corpus derivatives or research datasets,
+record the package version, processing policy, Python
+version, Unicode database version, and regex version.
 
-    python -m pytest
+These can be retrieved programmatically:
+
+```python
+import sys
+import unicodedata
+from importlib.metadata import version
+
+metadata = {
+    "package": "tunisian-text",
+    "package_version": version("tunisian-text"),
+    "normalization_policy": "linguistic-v1",
+    "tokenization_policy": "tokenization-v1",
+    "python_version": sys.version.split()[0],
+    "unicode_version": unicodedata.unidata_version,
+    "regex_version": version("regex"),
+}
+```
+
+Original source texts should always be preserved
+independently of normalized and tokenized derivatives.
+
+Character offsets refer to the exact text representation
+passed to the tokenizer.

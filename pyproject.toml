@@ -16,6 +16,8 @@ dependencies = [
 dev = [
     "pytest",
     "pytest-cov",
+    "build",
+    "twine",
 ]
 
 [tool.setuptools.packages.find]

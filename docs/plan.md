@@ -14,6 +14,6 @@
 
 ## Packaging and Integration
 - [x]	Finalize the public API and normalization specs
-- [ ]	Package and release v0.1.0
+- [x]	Package and release v0.1.0
 - [ ]	Apply to the 8,000-word evaluation dataset
 - [ ]	Integrate into tunisiya_proj and the other projects
