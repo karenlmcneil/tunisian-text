@@ -16,7 +16,7 @@ Developed as part of the Tunisiya Corpus ecosystem.
 ### Technical sanitation
 
 ```python
-from tunisian_text.sanitation import sanitize_text
+from tunisian_text import sanitize_text
 
 sanitize_text("\u200fأَنــا")
 # 'أَنا'
@@ -28,7 +28,7 @@ without applying linguistic normalization.
 ### Linguistic normalization
 
 ```python
-from tunisian_text.normalization import normalize_text
+from tunisian_text import normalize_text
 
 normalize_text("أَنا ڤلت عام ٢٠٢٦")
 # 'انا ڨلت عام 2026'
@@ -37,7 +37,7 @@ normalize_text("أَنا ڤلت عام ٢٠٢٦")
 ### Tokenization
 
 ```python
-from tunisian_text.tokenization import tokenize
+from tunisian_text import tokenize
 
 tokenize("انا نحب الfilm!")
 # ['انا', 'نحب', 'ال', 'film', '!']
@@ -46,7 +46,7 @@ tokenize("انا نحب الfilm!")
 ### Tokenization with character offsets
 
 ```python
-from tunisian_text.tokenization import tokenize_with_spans
+from tunisian_text import tokenize_with_spans
 
 tokenize_with_spans("سلام!")
 ```
@@ -75,7 +75,7 @@ Returns:
 ### Word counting
 
 ```python
-from tunisian_text.tokenization import count_words
+from tunisian_text import count_words
 
 count_words("عام 2026")
 # 1
@@ -87,8 +87,8 @@ count_words("عام 2026", include_numbers=True)
 ### Combined normalization and tokenization
 
 ```python
-from tunisian_text.normalization import normalize_text
-from tunisian_text.tokenization import tokenize
+from tunisian_text import normalize_text
+from tunisian_text import tokenize
 
 text = "أَنا نحبّ الfilm!"
 
@@ -112,4 +112,4 @@ Install the package with development dependencies:
 
 Run the test suite:
 
-    pytest
+    python -m pytest
