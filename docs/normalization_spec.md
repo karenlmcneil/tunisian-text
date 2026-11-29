@@ -99,6 +99,34 @@ Apply technical sanitation before linguistic normalization. In particular, canon
 | Dialectal spelling variants | Preserve | برشا / برشة remain distinct |
 | Latin accents and foreign text | Preserve | période → période |
 
+### Linguistic normalization implementation
+
+The `linguistic-v1` normalization rules are implemented
+in `tunisian_text.normalization`.
+
+The public entry point is `normalize_text()`, which
+automatically applies technical sanitation before
+linguistic normalization.
+
+The operations are applied in the following order:
+
+1. Technical sanitation
+2. Alef normalization
+3. Gaf normalization
+4. Vocalization removal
+5. Eastern Arabic numeral conversion
+6. Final NFC normalization
+
+Vocalization removal is restricted to U+064B–U+0652
+and U+0670. Extended Arabic combining marks are
+preserved unless explicitly addressed by a future
+normalization rule.
+
+Numeral conversion applies to U+0660–U+0669.
+
+Normalization does not perform tokenization or insert
+spaces around punctuation or mixed-script words.
+
 ### Rationale
 
 - Gaf spelling variants are unified because keyboard availability can influence character choice. Qaf must remain distinct. The mapping is deliberately unconditional in this profile, including any potential /v/ uses of ڤ; the source representation remains available.
