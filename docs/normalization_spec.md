@@ -127,6 +127,33 @@ Numeral conversion applies to U+0660–U+0669.
 Normalization does not perform tokenization or insert
 spaces around punctuation or mixed-script words.
 
+## Unicode script identification
+
+Script identification is implemented in
+`tunisian_text.scripts` using Unicode script properties
+provided by the `regex` package.
+
+The supported classifications are:
+
+- Arabic
+- Latin
+- Common
+- Inherited
+- Other
+- Mixed
+
+Numbers, punctuation, whitespace, and symbols are
+treated as script-neutral for corpus processing.
+
+Inherited combining marks do not independently
+determine the script of a word.
+
+Script identification is distinct from language
+identification. Arabizi is classified as Latin script,
+regardless of its linguistic content.
+
+Script identification does not modify the input text.
+
 ### Rationale
 
 - Gaf spelling variants are unified because keyboard availability can influence character choice. Qaf must remain distinct. The mapping is deliberately unconditional in this profile, including any potential /v/ uses of ڤ; the source representation remains available.

@@ -9,7 +9,7 @@
 
 ## Linguistic Normalization
 - [x]	Implement linguistic normalization
-- [ ]	Implement Unicode script identification
+- [x]	Implement Unicode script identification
 - [ ]	Implement tokenization with character offsets
 - [ ]	Create and test normalization profiles
 - [ ]	Package and release v0.1.0
