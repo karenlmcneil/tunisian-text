@@ -71,6 +71,7 @@ Whitespace separates tokens and is not returned as a token. Preserve the input t
 | #تونس! | `#تونس` · `!` |
 | 👩‍💻 | `👩‍💻` |
 | 😂😂😂 | `😂` · `😂` · `😂` |
+| :bang: | `:bang:` |
 
 ## 4. Special tokens
 
@@ -82,6 +83,35 @@ Whitespace separates tokens and is not returned as a token. Preserve the input t
 - Preserve emoji grapheme clusters, including joined emoji; repeated separate emojis remain separate tokens.
 - Split ordinary repeated punctuation individually. Preserve the single Unicode ellipsis character as one token.
 - No non-whitespace input should silently disappear, including unsupported characters.
+
+### Forum and traditional text emoticons
+
+Added in tokenization-v2 (tunisian-text v0.2.0).
+
+Recognize colon-delimited forum emoticon codes
+(e.g., :bang:, :tunis:, :85:, :sm-laugh:) and
+common traditional text emoticons (e.g., :-D,
+:), ;), o_O).
+
+Emoticons:
+
+- Are preserved as single tokens.
+- Receive kind="emoticon".
+- Receive script="common".
+- Are excluded from lexical word counts.
+- Are preserved in normalized text.
+- Retain exact source character offsets.
+
+Colon-delimited emoticon recognition is heuristic.
+Boundary rules reduce interference with numerical
+expressions such as timestamps.
+
+Orthographically expressed laughter (e.g., ههههه)
+remains a lexical word.
+
+Motivation: corpus inspection identified possible
+colon-delimited emoticon codes in 1,219 of 13,851
+HTML-derived TunisiaSat posts from 2010 and 2021.
 
 ## 5. Token records and offsets
 

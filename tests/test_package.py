@@ -8,7 +8,7 @@ def test_package_import():
 
 
 def test_package_version():
-    assert version("tunisian-text") == "0.1.0"
+    assert version("tunisian-text") == "0.2.0"
 
 
 def test_public_api_imports():

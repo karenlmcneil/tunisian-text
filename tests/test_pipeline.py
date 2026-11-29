@@ -169,4 +169,28 @@ def test_token_span_integrity(text):
     # Only whitespace may remain after the last token.
     tail = text[previous_end:]
     assert not tail or tail.isspace()
-    
+
+
+def test_normalization_preserves_forum_emoticons():
+    source = (
+        "\u200fإلّي ڤال هكّا :bang: "
+        "عندو الحق :tunis:"
+    )
+
+    normalized = normalize_text(source)
+
+    assert normalized == (
+        "الي ڨال هكا :bang: عندو الحق :tunis:"
+    )
+
+    assert tokenize(normalized) == [
+        "الي",
+        "ڨال",
+        "هكا",
+        ":bang:",
+        "عندو",
+        "الحق",
+        ":tunis:",
+    ]
+
+    assert count_words(normalized) == 5

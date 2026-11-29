@@ -3,6 +3,40 @@
 All notable changes to tunisian-text are documented
 in this file.
 
+## [0.2.0] - 2026-11-29
+
+### Added
+
+- Recognition of colon-delimited forum emoticon codes.
+- Recognition of common traditional text emoticons.
+- New token kind: `emoticon`.
+- Boundary rules to avoid misclassifying numerical
+  expressions as emoticons.
+- Unit and integration tests for emoticon recognition,
+  character offsets, and lexical word counting.
+
+### Changed
+
+- Emoticons are preserved as single tokens and excluded
+  from lexical word counts.
+- Tokenization policy updated to tokenization-v2.
+
+### Motivation
+
+Inspection of the reconstructed TunisiaSat corpus
+identified possible colon-delimited emoticon codes
+in 1,219 of 13,851 HTML-derived posts from 2010 and
+2021.
+
+Recognizing these expressions in the shared tokenizer
+ensures consistent tokenization and word counting
+across research and corpus applications.
+
+### Processing policies
+
+- Linguistic normalization: linguistic-v1 (unchanged)
+- Tokenization: tokenization-v2
+
 ## [0.1.0] - 2026-11-29
 
 Initial release of the shared text-processing library

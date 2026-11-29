@@ -17,7 +17,7 @@ Developed as part of the Tunisiya Corpus ecosystem.
 ### From a wheel
 
 ```bash
-python -m pip install tunisian_text-0.1.0-py3-none-any.whl
+python -m pip install tunisian_text-0.2.0-py3-none-any.whl
 ```
 
 The runtime dependency (`regex`) is installed
@@ -29,7 +29,7 @@ Install a specific release:
 
 ```bash
 python -m pip install \
-    "git+https://github.com/karenlmcneil/tunisian-text.git@v0.1.0"
+    "git+https://github.com/karenlmcneil/tunisian-text.git@v0.2.0"
 ```
 
 ### From a local source repository
@@ -143,13 +143,31 @@ Tokenization never modifies its input, and character
 offsets always refer to the exact string passed to
 the tokenizer.
 
+### Emoticon recognition
+
+```python
+from tunisian_text import tokenize, count_words
+
+text = "باهي:bang:برشة 🇹🇳"
+
+tokenize(text)
+# ['باهي', ':bang:', 'برشة', '🇹🇳']
+
+count_words(text)
+# 2
+```
+
+Forum emoticon codes and traditional text emoticons
+are preserved as single tokens and excluded from
+lexical word counts.
+
 ## Reproducibility
 
 The library implements documented text-processing
 policies:
 
 - `linguistic-v1`: sanitation and linguistic normalization.
-- `tokenization-v1`: orthographic tokenization.
+- `tokenization-v2`: orthographic tokenization.
 
 When generating corpus derivatives or research datasets,
 record the package version, processing policy, Python
@@ -166,7 +184,7 @@ metadata = {
     "package": "tunisian-text",
     "package_version": version("tunisian-text"),
     "normalization_policy": "linguistic-v1",
-    "tokenization_policy": "tokenization-v1",
+    "tokenization_policy": "tokenization-v2",
     "python_version": sys.version.split()[0],
     "unicode_version": unicodedata.unidata_version,
     "regex_version": version("regex"),

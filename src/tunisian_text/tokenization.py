@@ -54,12 +54,31 @@ _EMOJI = (
     r")"
 )
 
+_FORUM_EMOTICON = (
+    r"(?<!\p{Nd})"
+    r":[a-zA-Z0-9_+\-]+:"
+    r"(?!\p{Nd})"
+)
+
+_CLASSIC_EMOTICON = (
+    r"(?:"
+    r"[:;]-?[()]"
+    r"|[:;]-?[DPp](?![\p{L}\p{Nd}])"
+    r"|(?<![\p{L}\p{Nd}_])o_O(?![\p{L}\p{Nd}_])"
+    r")"
+)
+
+_EMOTICON = (
+    rf"(?:{_FORUM_EMOTICON}|{_CLASSIC_EMOTICON})"
+)
+
 _TOKEN_PATTERN = regex.compile(
     rf"(?P<url>{_URL})"
     rf"|(?P<email>{_EMAIL})"
     rf"|(?P<hashtag>{_HASHTAG})"
     rf"|(?P<mention>{_MENTION})"
     rf"|(?P<emoji>{_EMOJI})"
+    rf"|(?P<emoticon>{_EMOTICON})"
     rf"|(?P<latin_word>{_LATIN_WORD})"
     r"|(?P<word>[\p{L}--\p{Script=Latin}]"
     r"[[\p{L}--\p{Script=Latin}]\p{M}]*)"
@@ -81,6 +100,7 @@ def _classify_token(surface: str, group: str) -> str:
         "hashtag",
         "mention",
         "emoji",
+        "emoticon",
     }:
         return group
 
@@ -165,7 +185,7 @@ def tokenize_with_spans(
                 "end": match.start() + end,
                 "script": (
                     Script.COMMON.value
-                    if group == "emoji"
+                    if group in {"emoji", "emoticon"}
                     else detect_script(token_surface).value
                 ),
                 "kind": _classify_token(
@@ -192,7 +212,7 @@ def count_words(
     """Count orthographic word tokens.
 
     Optionally include numeric tokens. Exclude punctuation,
-    symbols, emojis, URLs, emails, hashtags, mentions,
+    symbols, emojis, emoticons, URLs, emails, hashtags, mentions,
     and other non-word tokens.
     """
     kinds = {"word"}

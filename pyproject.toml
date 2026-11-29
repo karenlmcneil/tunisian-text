@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tunisian-text"
-version = "0.1.0"
+version = "0.2.0"
 description = "Text normalization, sanitation, and tokenization for Tunisian Arabic"
 readme = "README.md"
 requires-python = ">=3.10"

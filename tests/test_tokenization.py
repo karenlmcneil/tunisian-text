@@ -1304,4 +1304,150 @@ def test_count_words_is_consistent_with_token_kinds():
     )
 
     assert count_words(text) == expected
-    
+
+
+# Forum and traditional text emoticons
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        ":bang:",
+        ":tunis:",
+        ":satelite:",
+        ":laugh:",
+        ":besmellah2:",
+        ":sm-laugh:",
+        ":sm-think:",
+        ":emot15:",
+        ":1:",
+        ":85:",
+        ":117:",
+        ":)",
+        ":-)",
+        ":(",
+        ":-(",
+        ":D",
+        ":-D",
+        ";)",
+        ";-)",
+        ":P",
+        ":-P",
+        ":p",
+        "o_O",
+    ],
+)
+def test_tokenize_emoticon(text):
+    tokens = tokenize_with_spans(text)
+
+    assert len(tokens) == 1
+    assert tokens[0]["surface"] == text
+    assert tokens[0]["kind"] == "emoticon"
+    assert tokens[0]["script"] == "common"
+    assert tokens[0]["start"] == 0
+    assert tokens[0]["end"] == len(text)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("باهي:bang:برشة", ["باهي", ":bang:", "برشة"]),
+        (":bang::bang:", [":bang:", ":bang:"]),
+        ("سلام :)", ["سلام", ":)"]),
+        ("سلام:D", ["سلام", ":D"]),
+        (":tunis:🇹🇳", [":tunis:", "🇹🇳"]),
+        ("😂:laugh:", ["😂", ":laugh:"]),
+        (":bang:!", [":bang:", "!"]),
+        ("#تونس :tunis:", ["#تونس", ":tunis:"]),
+        ("@user :)", ["@user", ":)"]),
+    ],
+)
+def test_emoticon_boundaries(text, expected):
+    assert tokenize(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("12:30", ["12", ":", "30"]),
+        ("10:20:30", ["10", ":", "20", ":", "30"]),
+        ("12:30:45", ["12", ":", "30", ":", "45"]),
+        ("Prix: 50", ["Prix", ":", "50"]),
+        ("Note:bonjour", ["Note", ":", "bonjour"]),
+        ("Note:Paris", ["Note", ":", "Paris"]),
+        (":", [":"]),
+        ("::", [":", ":"]),
+        ("https://example.tn", ["https://example.tn"]),
+        ("info@example.tn", ["info@example.tn"]),
+    ],
+)
+def test_emoticon_rules_preserve_other_tokens(
+    text, expected
+):
+    assert tokenize(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        (":bang:", 0),
+        (":bang::bang:", 0),
+        ("باهي:bang:برشة", 2),
+        (":D", 0),
+        ("o_O", 0),
+        (":85:", 0),
+        ("نحب تونس :tunis:", 2),
+        ("ههههههه", 1),
+        ("ههه باهي ههههه", 3),
+        ("3lech :laugh:", 1),
+    ],
+)
+def test_emoticons_excluded_from_word_count(
+    text, expected
+):
+    assert count_words(text) == expected
+
+
+def test_emoticon_offsets():
+    assert tokenize_with_spans("باهي:bang:") == [
+        {
+            "surface": "باهي",
+            "start": 0,
+            "end": 4,
+            "script": "arabic",
+            "kind": "word",
+        },
+        {
+            "surface": ":bang:",
+            "start": 4,
+            "end": 10,
+            "script": "common",
+            "kind": "emoticon",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "باهي:bang:برشة",
+        ":bang::bang:",
+        "سلام :-D!",
+        "12:30:45",
+        ":tunis:🇹🇳",
+        "إلّي ڤال :laugh:",
+    ],
+)
+def test_emoticon_token_integrity(text):
+    tokens = tokenize_with_spans(text)
+
+    for token in tokens:
+        assert text[token["start"]:token["end"]] == (
+            token["surface"]
+        )
+
+    assert "".join(
+        t["surface"] for t in tokens
+    ) == "".join(
+        c for c in text if not c.isspace()
+    )
